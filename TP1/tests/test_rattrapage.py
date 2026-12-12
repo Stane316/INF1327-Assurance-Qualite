@@ -40,3 +40,12 @@ def test_note_rattrapage_invalide_leve_value_error(note_r):
     # Une note fournie au rattrapage doit également respecter R1.
     with pytest.raises(ValueError):
         note_apres_rattrapage(8, note_r)
+
+
+@pytest.mark.parametrize(
+    "note_s1, note_r, resultat_attendu",
+    [(0, None, 0), (9.99, None, 9.99), (8, 8, 8), (8, 20, 20), (8, 20.0, 20.0)],
+)
+def test_valeurs_limites_et_notes_egales(note_s1, note_r, resultat_attendu):
+    # Les bornes de R1 sont incluses et deux notes égales sont conservées.
+    assert note_apres_rattrapage(note_s1, note_r) == resultat_attendu
