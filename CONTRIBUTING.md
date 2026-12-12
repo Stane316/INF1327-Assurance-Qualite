@@ -52,14 +52,14 @@ Le TP1 porte sur les tests unitaires du projet GestNotes.
 
 La répartition est la suivante :
 
-| Membre  | Exercice         | Périmètre                                                           |
-| ------- | ---------------- | ------------------------------------------------------------------- |
-| Stan    | Exercice 1       | Validation d'une note — R1                                          |
-| Dylan   | Exercice 2       | Moyenne pondérée — R2                                               |
-| Marcus  | Exercice 3       | Mentions et valeurs limites — R3                                    |
-| Mike    | Exercice 4       | Étudiant — R4                                                       |
-| HHuriel | Exercice 5       | UE et semestre — R5 et R6                                           |
-| Marcel  | Exercices 6 et 7 | Classement, bulletin et publication — R7 et R8 ; couverture de code |
+| Membre | Exercice | Périmètre |
+|---|---|---|
+| Stan | Exercice 1 | Validation d'une note — R1 |
+| Dylan | Exercice 2 | Moyenne pondérée — R2 |
+| Marcus | Exercice 3 | Mentions et valeurs limites — R3 |
+| Mike | Exercice 4 | Étudiant — R4 |
+| HHuriel | Exercice 5 | UE et semestre — R5 et R6 |
+| Marcel | Exercices 6 et 7 | Classement, bulletin et publication — R7 et R8 ; couverture de code |
 
 **Responsabilités complémentaires de Stan :**
 - Exercice 8 : coordination et rédaction du rapport d'anomalies à partir des défauts confirmés par tous les contributeurs.
@@ -94,14 +94,14 @@ TP1/
 
 ## 3.1. Fichiers temporaires attendus
 
-| Membre  | Fichier ou production de contribution         |
-| ------- | --------------------------------------------- |
-| Stan    | `contributions/stan/test_notes_r1.py`         |
-| Dylan   | `contributions/dylan/test_notes_r2.py`        |
-| Marcus  | `contributions/marcus/test_notes_r3.py`       |
-| Mike    | `contributions/mike/test_etudiant_r4.py`      |
-| HHuriel | `contributions/HHuriel/test_ue_r5_r6.py`      |
-| Marcel  | `contributions/marcel/test_bulletin_r7_r8.py` |
+| Membre | Fichier ou production de contribution |
+|---|---|
+| Stan | `contributions/stan/test_notes_r1.py` |
+| Dylan | `contributions/dylan/test_notes_r2.py` |
+| Marcus | `contributions/marcus/test_notes_r3.py` |
+| Mike | `contributions/mike/test_etudiant_r4.py` |
+| HHuriel | `contributions/HHuriel/test_ue_r5_r6.py` |
+| Marcel | `contributions/marcel/test_bulletin_r7_r8.py` |
 
 HHuriel peut également ajouter ses fixtures provisoires dans `contributions/HHuriel/conftest.py`.
 
