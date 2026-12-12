@@ -2,5 +2,7 @@
 
 
 def note_apres_rattrapage(note_s1, note_r=None):
-    """Conserve la note de session 1 pour le premier cas testé."""
-    return note_s1
+    """Conserve la note initiale ou retient la meilleure note disponible."""
+    if note_r is None:
+        return note_s1
+    return max(note_s1, note_r)
