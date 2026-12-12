@@ -26,3 +26,10 @@ def test_session1_au_moins_10_interdit_rattrapage(note_s1, note_r):
     # À partir de 10, la fonction doit refuser le cas, même sans note R.
     with pytest.raises(ValueError):
         note_apres_rattrapage(note_s1, note_r)
+
+
+@pytest.mark.parametrize("note_s1", [-1, -0.01, 20.01, 21, True, False, "8", None, [], float("nan"), float("inf")])
+def test_note_session1_invalide_leve_value_error(note_s1):
+    # R1 refuse les valeurs hors limites et les types non valides.
+    with pytest.raises(ValueError):
+        note_apres_rattrapage(note_s1)
