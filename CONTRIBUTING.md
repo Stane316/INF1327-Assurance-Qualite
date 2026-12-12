@@ -31,7 +31,7 @@ Nous utilisons une organisation simple, sans branche `develop`.
               |            |            |
            tp1/stan    tp1/dylan    tp1/marcus
               |            |            |
-           tp1/mike    tp1/urihel    tp1/marcel
+           tp1/mike    tp1/HHuriel    tp1/marcel
               |            |            |
               +------------+------------+
                            |
@@ -58,7 +58,7 @@ La répartition est la suivante :
 | Dylan | Exercice 2 | Moyenne pondérée — R2 |
 | Marcus | Exercice 3 | Mentions et valeurs limites — R3 |
 | Mike | Exercice 4 | Étudiant — R4 |
-| Urihel | Exercice 5 | UE et semestre — R5 et R6 |
+| HHuriel | Exercice 5 | UE et semestre — R5 et R6 |
 | Marcel | Exercices 6 et 7 | Classement, bulletin et publication — R7 et R8 ; couverture de code |
 
 **Responsabilités complémentaires de Stan :**
@@ -82,7 +82,7 @@ TP1/
 │   ├── dylan/
 │   ├── marcus/
 │   ├── mike/
-│   ├── urihel/
+│   ├── HHuriel/
 │   └── marcel/
 │
 ├── tests/
@@ -100,10 +100,10 @@ TP1/
 | Dylan | `contributions/dylan/test_notes_r2.py` |
 | Marcus | `contributions/marcus/test_notes_r3.py` |
 | Mike | `contributions/mike/test_etudiant_r4.py` |
-| Urihel | `contributions/urihel/test_ue_r5_r6.py` |
+| HHuriel | `contributions/HHuriel/test_ue_r5_r6.py` |
 | Marcel | `contributions/marcel/test_bulletin_r7_r8.py` |
 
-Urihel peut également ajouter ses fixtures provisoires dans `contributions/urihel/conftest.py`.
+HHuriel peut également ajouter ses fixtures provisoires dans `contributions/HHuriel/conftest.py`.
 
 Stan conservera son brouillon de rapport d'anomalies et son travail TDD dans son dossier personnel.
 
@@ -117,8 +117,8 @@ Après vérification, le travail sera consolidé comme suit :
 |---|---|---|
 | `tests/test_notes.py` | R1, R2 et R3 | Stan |
 | `tests/test_etudiant.py` | R4 | Stan après contribution de Mike |
-| `tests/test_ue.py` | R5 et R6 | Stan après contribution d'Urihel |
-| `tests/conftest.py` | Fixtures communes | Stan après contribution d'Urihel |
+| `tests/test_ue.py` | R5 et R6 | Stan après contribution d'HHuriel |
+| `tests/conftest.py` | Fixtures communes | Stan après contribution d'HHuriel |
 | `tests/test_bulletin.py` | R7 et R8 | Stan après contribution de Marcel |
 | `tests/test_rattrapage.py` | R9, bonus | Stan |
 
@@ -264,7 +264,7 @@ tp1/stan
 tp1/dylan
 tp1/marcus
 tp1/mike
-tp1/urihel
+tp1/HHuriel
 tp1/marcel
 ```
 

@@ -88,7 +88,7 @@ Le groupe est constitué de six membres :
 | Dylan | Contributeur |
 | Marcus | Contributeur |
 | Mike | Contributrice |
-| Urihel | Contributeur |
+| HHuriel | Contributeur |
 | Marcel | Contributeur |
 
 La répartition détaillée des exercices, des responsabilités et des modalités de contribution est définie dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
