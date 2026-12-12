@@ -33,3 +33,10 @@ def test_note_session1_invalide_leve_value_error(note_s1):
     # R1 refuse les valeurs hors limites et les types non valides.
     with pytest.raises(ValueError):
         note_apres_rattrapage(note_s1)
+
+
+@pytest.mark.parametrize("note_r", [-1, -0.01, 20.01, 21, True, False, "12", [], float("nan"), float("inf")])
+def test_note_rattrapage_invalide_leve_value_error(note_r):
+    # Une note fournie au rattrapage doit également respecter R1.
+    with pytest.raises(ValueError):
+        note_apres_rattrapage(8, note_r)
