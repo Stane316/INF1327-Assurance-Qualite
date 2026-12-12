@@ -1,0 +1,79 @@
+<!doctype html><html lang=fr><head><meta charset=utf-8><title>Rapport anomalies</title></head><body><h1>Rapport d’anomalies — TP1 GestNotes</h1>
+<p><strong>UE :</strong> INF1327 — Bases du génie logiciel<br />
+<strong>Matière :</strong> Assurance qualité et test de logiciel<br />
+<strong>Responsable du rapport :</strong> Stan<br />
+<strong>État :</strong> brouillon évolutif — une anomalie confirmée à ce jour<br />
+<strong>Version du code testé :</strong> code métier de <code>main</code> au commit <code>cca7b6a</code>, présent dans la branche <code>tp1/stan</code> au commit <code>867e482</code> ; les tests R1 figurent dans ce dernier commit.</p>
+<h2>Périmètre et méthode</h2>
+<p>Ce rapport rassemble uniquement des anomalies confirmées par une exécution reproductible et reliées à une règle du sujet. Plusieurs échecs dus au même défaut sont regroupés dans une fiche. Le rapport sera complété au fur et à mesure des résultats vérifiés des membres de l’équipe.</p>
+<h2>ANO-01 — La note maximale 20 est refusée par <code>valider_note</code></h2>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Statut</strong></td>
+<td>Confirmée par test ; correction non réalisée dans le cadre du TP.</td>
+</tr>
+<tr>
+<td><strong>Module / fonction</strong></td>
+<td><code>TP1/gestnotes/notes.py</code> — <code>valider_note(note)</code>.</td>
+</tr>
+<tr>
+<td><strong>Règle non respectée</strong></td>
+<td>R1, sujet du TP1 page 2 : une note entière ou décimale entre 0 et 20, bornes incluses, est valide et doit être renvoyée.</td>
+</tr>
+<tr>
+<td><strong>Test révélateur</strong></td>
+<td><code>TP1/contributions/stan/test_notes_r1.py::test_note_valide_est_renvoyee[20]</code>. Le cas <code>[20.0]</code> révèle le même défaut.</td>
+</tr>
+<tr>
+<td><strong>Données d’entrée</strong></td>
+<td><code>20</code> (entier) ; également <code>20.0</code> (décimal).</td>
+</tr>
+<tr>
+<td><strong>Résultat attendu</strong></td>
+<td>La fonction renvoie la note fournie sans lever d’exception.</td>
+</tr>
+<tr>
+<td><strong>Résultat obtenu</strong></td>
+<td>La fonction lève <code>ValueError: Note hors limites : 20</code> ; pour <code>20.0</code>, le message se termine par <code>20.0</code>.</td>
+</tr>
+<tr>
+<td><strong>Sévérité proposée</strong></td>
+<td><strong>Majeure.</strong> Une valeur valide située à la borne maximale est refusée, ce qui viole R1 ; le défaut ne rend pas à lui seul toute l’application inutilisable. Des conséquences sur des fonctionnalités dépendantes sont possibles, mais ne sont pas quantifiées ici sans tests complémentaires.</td>
+</tr>
+<tr>
+<td><strong>Priorité proposée</strong></td>
+<td><strong>Haute, à valider par le responsable de l’équipe.</strong> La validation des notes est une règle de base utilisée par d’autres traitements : clarifier ce défaut tôt limite le risque de bloquer leur vérification. La priorité traduit l’urgence de traitement, pas la gravité intrinsèque. Dans ce TP, « traitement » signifie documenter et communiquer le défaut, pas corriger le code audité.</td>
+</tr>
+</tbody>
+</table>
+<h3>Environnement observé</h3>
+<ul>
+<li>Windows (<code>win32</code>), Python 3.11.9, pytest 8.3.4 et pytest-cov 7.1.0, d’après la sortie communiquée par Stan.</li>
+<li>Une exécution indépendante dans l’environnement de l’assistant, avec Python 3.13.18 et pytest 9.2.0, a montré les mêmes échecs.</li>
+</ul>
+<h3>Étapes de reproduction</h3>
+<p>Depuis le dossier <code>TP1/</code>, après installation des dépendances :</p>
+<pre><code class="language-bash">python -m pytest -v contributions/stan/test_notes_r1.py
+</code></pre>
+<p>Repérer les deux cas <code>test_note_valide_est_renvoyee[20]</code> et <code>test_note_valide_est_renvoyee[20.0]</code>.</p>
+<h3>Preuve d’exécution</h3>
+<p>Extrait de la sortie pytest communiquée par Stan :</p>
+<pre><code class="language-text">FAILED contributions/stan/test_notes_r1.py::test_note_valide_est_renvoyee[20]
+  - ValueError: Note hors limites : 20
+FAILED contributions/stan/test_notes_r1.py::test_note_valide_est_renvoyee[20.0]
+  - ValueError: Note hors limites : 20.0
+2 failed, 17 passed
+</code></pre>
+<h3>Analyse technique</h3>
+<p>La condition observée dans <code>valider_note</code> est <code>NOTE_MIN &lt;= note &lt; NOTE_MAX</code>. Elle inclut la borne inférieure mais exclut la borne supérieure. Les deux échecs correspondent au même défaut de frontière ; ils ne constituent pas deux anomalies distinctes.</p>
+<p><strong>Décision dans le cadre du TP :</strong> conserver les tests conformes à R1 et documenter l’écart sans modifier le code métier original.</p>
+<hr />
+<h2>Suivi des autres anomalies</h2>
+<p>Aucune autre anomalie n’est déclarée dans cette version du rapport. Les échecs transmis ultérieurement seront examinés avant toute création de fiche.</p></body></html>
