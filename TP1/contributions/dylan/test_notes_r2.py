@@ -66,3 +66,12 @@ def test_coefficient_non_strictement_positif_leve_valueerror(coefficient_invalid
 def test_coefficient_non_numerique_leve_valueerror(coefficient_invalide):
     with pytest.raises(ValueError):
         moyenne_ponderee([10, 12], [1, coefficient_invalide])
+
+
+@pytest.mark.parametrize("notes, coefficients", [
+    ([], [1]),
+    ([10], []),
+])
+def test_une_seule_liste_vide_leve_valueerror(notes, coefficients):
+    with pytest.raises(ValueError):
+        moyenne_ponderee(notes, coefficients)
