@@ -1,0 +1,124 @@
+USING RUNNER: behave.runner:Runner
+@bonus
+Fonctionnalité: Modifier la note d'un EC déjà saisi # features/modifier_note.feature:3
+  En tant qu'enseignant
+  Je veux modifier la note d'un EC déjà enregistré
+  Afin que les résultats de l'UE soient mis à jour
+  @bonus
+  Fonctionnalité: Modifier la note d'un EC déjà saisi  # features/modifier_note.feature:3
+
+  Scénario: Modifier la note d'un EC et valider l'UE                                  # features/modifier_note.feature:13
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "8"              # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "8,00"                                    # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "14"                              # None
+    Alors la note de l'EC "Analyse" est "14"                                          # None
+    Et la moyenne après modification est "14,00"                                      # None
+    Et la mention après modification est "Bien"                                       # None
+    Et la décision après modification est "UE validée"                                # None
+
+  Scénario: Modifier une note dans une UE composée de deux EC                         # features/modifier_note.feature:22
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "14"             # features/steps/notes_steps.py:20
+    Et j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "10"                # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "12,67"                                   # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "11"                              # None
+    Alors la note de l'EC "Analyse" est "11"                                          # None
+    Et la moyenne après modification est "10,67"                                      # None
+    Et la mention après modification est "Passable"                                   # None
+    Et la décision après modification est "UE validée"                                # None
+
+  Scénario: Refuser une nouvelle note qui n'est pas numérique                         # features/modifier_note.feature:32
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "12"             # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "12,00"                                   # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "abc"                             # None
+    Alors un message indique que la nouvelle note est invalide                        # None
+    Et la note de l'EC "Analyse" est toujours "12"                                    # None
+    Et la moyenne après modification est toujours "12,00"                             # None
+
+
+You can implement step definitions for undefined steps with these snippets:
+
+from behave.api.pending_step import StepNotImplementedError
+@when(u'je remplace la note de l\'EC "Analyse" par "14"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "14"')
+
+
+@then(u'la note de l\'EC "Analyse" est "14"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est "14"')
+
+
+@then(u'la moyenne après modification est "14,00"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est "14,00"')
+
+
+@then(u'la mention après modification est "Bien"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la mention après modification est "Bien"')
+
+
+@then(u'la décision après modification est "UE validée"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la décision après modification est "UE validée"')
+
+
+@when(u'je remplace la note de l\'EC "Analyse" par "11"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "11"')
+
+
+@then(u'la note de l\'EC "Analyse" est "11"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est "11"')
+
+
+@then(u'la moyenne après modification est "10,67"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est "10,67"')
+
+
+@then(u'la mention après modification est "Passable"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la mention après modification est "Passable"')
+
+
+@when(u'je remplace la note de l\'EC "Analyse" par "abc"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "abc"')
+
+
+@then(u'un message indique que la nouvelle note est invalide')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then un message indique que la nouvelle note est invalide')
+
+
+@then(u'la note de l\'EC "Analyse" est toujours "12"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est toujours "12"')
+
+
+@then(u'la moyenne après modification est toujours "12,00"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est toujours "12,00"')
+
+
+
+Errored scenarios:
+  features/modifier_note.feature:13  Modifier la note d'un EC et valider l'UE
+  features/modifier_note.feature:22  Modifier une note dans une UE composée de deux EC
+  features/modifier_note.feature:32  Refuser une nouvelle note qui n'est pas numérique
+
+0 features passed, 0 failed, 1 error, 0 skipped
+0 scenarios passed, 0 failed, 3 error, 0 skipped
+16 steps passed, 0 failed, 0 skipped, 14 undefined
+Took 0min 1.795s
