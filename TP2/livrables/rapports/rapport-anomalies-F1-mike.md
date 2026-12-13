@@ -2,7 +2,7 @@
 
 Auteur : Mike (exercice 1)
 Destinataires : Marcel (coordination du rapport) et Stan (revue)
-Preuve jointe : `Blocage_après_trois_échecs_consécutifs.png` (capture générée automatiquement par `features/environment.py` en cas d'échec)
+Preuve jointe : `TP2/captures/ANO-TP2-F1-01_blocage_apres_trois_echecs.png` (capture générée automatiquement par `features/environment.py` en cas d'échec)
 
 ---
 
