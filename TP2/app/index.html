@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GestNotes Web</title>
+<style>
+  :root { --bleu: #1F3A5F; --orange: #E07A1F; --gris: #F2F4F7; --vert: #2E8B57; --rouge: #C0392B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--gris); color: #222; }
+  header { background: var(--bleu); color: #fff; padding: 14px 24px; border-bottom: 4px solid var(--orange);
+           display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  main { max-width: 760px; margin: 32px auto; background: #fff; padding: 24px 28px; border-radius: 8px;
+         box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h2 { color: var(--bleu); margin-top: 0; }
+  label { display: block; margin: 12px 0 4px; font-weight: bold; font-size: 14px; }
+  input { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 4px; font-size: 14px; }
+  button { margin-top: 14px; padding: 9px 18px; border: 0; border-radius: 4px; background: var(--orange);
+           color: #fff; font-weight: bold; cursor: pointer; }
+  button:disabled { background: #aaa; cursor: not-allowed; }
+  button.secondaire { background: var(--bleu); margin: 0; }
+  button.supprimer { background: var(--rouge); margin: 0; padding: 4px 10px; font-size: 12px; }
+  .message { margin-top: 12px; min-height: 20px; color: var(--rouge); font-weight: bold; }
+  .cache { display: none; }
+  .ligne { display: flex; gap: 12px; }
+  .ligne > div { flex: 1; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+  th { background: var(--bleu); color: #fff; }
+  .resultats { display: flex; gap: 12px; margin-top: 20px; }
+  .resultats div { flex: 1; background: var(--gris); border-left: 4px solid var(--orange); padding: 10px 12px; }
+  .resultats span { display: block; font-size: 20px; font-weight: bold; color: var(--bleu); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GestNotes Web</h1>
+  <div id="zone-utilisateur" class="cache">
+    <span id="utilisateur-connecte"></span>
+    <button id="btn-deconnexion" class="secondaire">Se déconnecter</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= Vue : connexion ======================= -->
+  <section id="vue-connexion">
+    <h2>Connexion enseignant</h2>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="text" autocomplete="off">
+    <label for="motdepasse">Mot de passe</label>
+    <input id="motdepasse" type="password">
+    <button id="btn-connexion">Se connecter</button>
+    <div id="message-connexion" class="message"></div>
+  </section>
+
+  <!-- ======================= Vue : saisie des notes ======================= -->
+  <section id="vue-notes" class="cache">
+    <h2>Saisie des notes de l'UE</h2>
+    <div class="ligne">
+      <div><label for="ec-nom">Élément constitutif (EC)</label><input id="ec-nom" type="text"></div>
+      <div><label for="ec-coef">Coefficient</label><input id="ec-coef" type="text"></div>
+      <div><label for="ec-note">Note /20</label><input id="ec-note" type="text"></div>
+    </div>
+    <button id="btn-ajouter">Ajouter l'EC</button>
+    <div id="message-ec" class="message"></div>
+
+    <table id="table-ec">
+      <thead><tr><th>EC</th><th>Coefficient</th><th>Note</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="resultats">
+      <div>Moyenne de l'UE<span id="moyenne">—</span></div>
+      <div>Mention<span id="mention">—</span></div>
+      <div>Décision<span id="decision">—</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ---------------------------------------------------------------------
+// GestNotes Web -- application support du TP 2 (BDD) -- UE INF1327
+// Les règles de gestion sont décrites dans le sujet du TP.
+// ---------------------------------------------------------------------
+const COMPTE = { email: "prof@univ.edu", motDePasse: "Prof2026!" };
+const ESSAIS_MAX = 3;
+
+let echecs = 0;
+let bloque = false;
+let ecs = [];
+
+const $ = (id) => document.getElementById(id);
+
+function formater(nombre, decimales) {
+  const texte = decimales === undefined ? String(nombre) : nombre.toFixed(decimales);
+  return texte.replace(".", ",");
+}
+
+// ----------------------------- Connexion -----------------------------
+function seConnecter() {
+  if (bloque) { return; }
+  const email = $("email").value.trim();
+  const motDePasse = $("motdepasse").value;
+  if (email === "" || motDePasse === "") {
+    $("message-connexion").textContent = "Veuillez remplir tous les champs";
+    return;
+  }
+  if (email === COMPTE.email && motDePasse === COMPTE.motDePasse) {
+    echecs = 0;
+    $("message-connexion").textContent = "";
+    $("vue-connexion").classList.add("cache");
+    $("vue-notes").classList.remove("cache");
+    $("zone-utilisateur").classList.remove("cache");
+    $("utilisateur-connecte").textContent = "Connecté : " + email;
+    return;
+  }
+  echecs++;
+  if (echecs > ESSAIS_MAX) {
+    bloque = true;
+    $("btn-connexion").disabled = true;
+    $("message-connexion").textContent = "Compte bloqué pendant 15 minutes";
+  } else {
+    $("message-connexion").textContent = "Identifiants incorrects";
+  }
+}
+
+function seDeconnecter() {
+  ecs = [];
+  afficherTableau();
+  majResultats();
+  $("email").value = "";
+  $("motdepasse").value = "";
+  $("vue-notes").classList.add("cache");
+  $("zone-utilisateur").classList.add("cache");
+  $("vue-connexion").classList.remove("cache");
+}
+
+// --------------------------- Saisie des EC ---------------------------
+function lireNote(texte) {
+  const note = parseFloat(texte);
+  if (isNaN(note) || note < 0 || note > 20) { return null; }
+  return note;
+}
+
+function lireCoefficient(texte) {
+  if (!/^\d+$/.test(texte.trim())) { return null; }
+  const coef = Number(texte);
+  if (coef < 1 || coef > 10) { return null; }
+  return coef;
+}
+
+function ajouterEC() {
+  const nom = $("ec-nom").value.trim();
+  const coef = lireCoefficient($("ec-coef").value);
+  const note = lireNote($("ec-note").value);
+  if (nom === "") { $("message-ec").textContent = "Le nom de l'EC est obligatoire"; return; }
+  if (coef === null) { $("message-ec").textContent = "Coefficient invalide"; return; }
+  if (note === null) { $("message-ec").textContent = "Note invalide"; return; }
+  $("message-ec").textContent = "";
+  ecs.push({ nom: nom, coef: coef, note: note });
+  $("ec-nom").value = ""; $("ec-coef").value = ""; $("ec-note").value = "";
+  afficherTableau();
+  majResultats();
+}
+
+function supprimerEC(index) {
+  ecs.splice(index, 1);
+  afficherTableau();
+}
+
+function afficherTableau() {
+  const corps = document.querySelector("#table-ec tbody");
+  corps.innerHTML = "";
+  ecs.forEach((ec, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="nom"></td><td class="coef"></td><td class="note"></td>
+                    <td><button class="supprimer">Supprimer</button></td>`;
+    tr.querySelector(".nom").textContent = ec.nom;
+    tr.querySelector(".coef").textContent = ec.coef;
+    tr.querySelector(".note").textContent = formater(ec.note);
+    tr.querySelector(".supprimer").addEventListener("click", () => supprimerEC(i));
+    corps.appendChild(tr);
+  });
+}
+
+// ----------------------------- Résultats -----------------------------
+function mention(moyenne) {
+  if (moyenne < 10) return "Ajourné";
+  if (moyenne < 12) return "Passable";
+  if (moyenne <= 14) return "Assez bien";
+  if (moyenne < 16) return "Bien";
+  return "Très bien";
+}
+
+function majResultats() {
+  if (ecs.length === 0) {
+    $("moyenne").textContent = "—";
+    $("mention").textContent = "—";
+    $("decision").textContent = "—";
+    return;
+  }
+  const total = ecs.reduce((s, ec) => s + ec.note * ec.coef, 0);
+  const coefs = ecs.reduce((s, ec) => s + ec.coef, 0);
+  const moyenne = Math.round((total / coefs) * 100) / 100;
+  const eliminatoire = ecs.some((ec) => ec.note < 5);
+  $("moyenne").textContent = formater(moyenne, 2);
+  $("mention").textContent = mention(moyenne);
+  $("decision").textContent = (moyenne >= 10 && !eliminatoire) ? "UE validée" : "UE non validée";
+}
+
+// ----------------------------- Événements -----------------------------
+$("btn-connexion").addEventListener("click", seConnecter);
+$("motdepasse").addEventListener("keydown", (e) => { if (e.key === "Enter") seConnecter(); });
+$("btn-deconnexion").addEventListener("click", seDeconnecter);
+$("btn-ajouter").addEventListener("click", ajouterEC);
+</script>
+</body>
+</html>
