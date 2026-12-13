@@ -1,4 +1,8 @@
-"""Étapes (step definitions) de la fonctionnalité « Connexion » (règle F1)."""
+"""Étapes (step definitions) de la fonctionnalité « Connexion » (règle F1).
+
+Les étapes communes (connexion de l'enseignant, ajout des EC, tableau)
+sont définies dans notes_steps.py de Dylan : elles ne sont pas redéfinies ici.
+"""
 from behave import given, when, then
 
 from pages.page_connexion import PageConnexion
@@ -16,15 +20,6 @@ def etape_page_connexion(context):
     context.page_connexion = PageConnexion(context.driver)
     context.page_connexion.ouvrir(context.url_app)
     assert context.page_connexion.est_affichee()
-
-
-@given("je suis connecté en tant qu'enseignant")
-def etape_connecte(context):
-    context.page_connexion = PageConnexion(context.driver)
-    context.page_connexion.ouvrir(context.url_app)
-    context.page_connexion.se_connecter("prof@univ.edu", "Prof2026!")
-    context.page_notes = PageNotes(context.driver)
-    assert context.page_notes.est_affichee(), "La page des notes n'est pas affichée"
 
 
 @when('je me connecte avec l\'e-mail "{email}" et le mot de passe "{mot_de_passe}"')
@@ -51,13 +46,6 @@ def etape_se_connecter_mot_de_passe_vide(context, email):
 def etape_echecs_consecutifs(context, nombre):
     for _ in range(nombre):
         context.page_connexion.se_connecter("prof@univ.edu", "mauvais-mot-de-passe")
-
-
-@when("j'ajoute les EC suivants :")
-def etape_ajouter_ecs(context):
-    page_notes = _page_notes(context)
-    for ligne in context.table:
-        page_notes.ajouter_ec(ligne["nom"], ligne["coefficient"], ligne["note"])
 
 
 @when("je me déconnecte")
@@ -95,8 +83,3 @@ def etape_bouton_actif(context):
 def etape_je_vois(context, texte):
     utilisateur = _page_notes(context).utilisateur()
     assert texte in utilisateur, f"Texte introuvable : {texte}"
-
-
-@then("le tableau des EC est vide")
-def etape_tableau_vide(context):
-    assert _page_notes(context).lignes() == [], "Le tableau des EC devrait être vide"
