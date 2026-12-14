@@ -1,0 +1,4 @@
+Tentative 1 : message='Identifiants incorrects', bouton_actif=True
+Tentative 2 : message='Identifiants incorrects', bouton_actif=True
+Tentative 3 : message='Identifiants incorrects', bouton_actif=True
+Tentative 4 : message='Compte bloqué pendant 15 minutes', bouton_actif=False
