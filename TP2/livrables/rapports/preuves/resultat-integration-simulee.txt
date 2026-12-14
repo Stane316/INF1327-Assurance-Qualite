@@ -1,0 +1,482 @@
+USING RUNNER: behave.runner:Runner
+Fonctionnalité: Connexion d'un enseignant # features/connexion.feature:2
+  En tant qu'enseignant
+  Je veux me connecter à GestNotes Web
+  Afin de saisir les notes de mes étudiants
+  Fonctionnalité: Connexion d'un enseignant  # features/connexion.feature:2
+
+  Scénario: Connexion réussie avec des identifiants valides                           # features/connexion.feature:10
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Et je vois "Connecté : prof@univ.edu"                                             # features/steps/connexion_steps.py:83
+
+  Scénario: Mot de passe incorrect                                               # features/connexion.feature:15
+    Étant donné que je suis sur la page de connexion                             # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "faux" # features/steps/connexion_steps.py:25
+    Alors le message de connexion est "Identifiants incorrects"                  # features/steps/connexion_steps.py:67
+
+  Plan du scénario: Champs obligatoires -- @1.1                          # features/connexion.feature:25
+    Étant donné que je suis sur la page de connexion                     # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:35
+    Alors le message de connexion est "Veuillez remplir tous les champs" # features/steps/connexion_steps.py:67
+
+  Plan du scénario: Champs obligatoires -- @1.2                              # features/connexion.feature:26
+    Étant donné que je suis sur la page de connexion                         # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "" # features/steps/connexion_steps.py:40
+    Alors le message de connexion est "Veuillez remplir tous les champs"     # features/steps/connexion_steps.py:67
+
+  Plan du scénario: Champs obligatoires -- @1.3                          # features/connexion.feature:27
+    Étant donné que je suis sur la page de connexion                     # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "" et le mot de passe ""          # features/steps/connexion_steps.py:30
+    Alors le message de connexion est "Veuillez remplir tous les champs" # features/steps/connexion_steps.py:67
+
+  Scénario: Blocage après trois échecs consécutifs                       # features/connexion.feature:29
+    Étant donné que je suis sur la page de connexion                     # features/steps/connexion_steps.py:18
+    Quand je me connecte avec un mot de passe incorrect 3 fois           # features/steps/connexion_steps.py:45
+    Alors le message de connexion est "Compte bloqué pendant 15 minutes" # features/steps/connexion_steps.py:67
+      ASSERT FAILED: Message attendu : 'Compte bloqué pendant 15 minutes' ; obtenu : 'Identifiants incorrects'
+
+    Et le bouton de connexion est désactivé                              # None
+
+  Scénario: Deux échecs suivis d'une connexion réussie, sans blocage               # features/connexion.feature:34
+    Étant donné que je suis sur la page de connexion                               # features/steps/connexion_steps.py:18
+    Quand je me connecte avec un mot de passe incorrect 2 fois                     # features/steps/connexion_steps.py:45
+    Et je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                 # features/steps/connexion_steps.py:56
+    Et le bouton de connexion est activé                                           # features/steps/connexion_steps.py:78
+
+  Scénario: Le compteur d'échecs repart de zéro après une connexion réussie        # features/connexion.feature:40
+    Étant donné que je suis sur la page de connexion                               # features/steps/connexion_steps.py:18
+    Quand je me connecte avec un mot de passe incorrect 2 fois                     # features/steps/connexion_steps.py:45
+    Et je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Et je me déconnecte                                                            # features/steps/connexion_steps.py:51
+    Et je me connecte avec un mot de passe incorrect 2 fois                        # features/steps/connexion_steps.py:45
+    Alors le bouton de connexion est activé                                        # features/steps/connexion_steps.py:78
+
+  Scénario: Déconnexion                                                               # features/connexion.feature:47
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Étant donné que je suis connecté en tant qu'enseignant                            # features/steps/notes_steps.py:10
+    Quand j'ajoute les EC suivants :                                                  # features/steps/notes_steps.py:30
+      | nom     | coefficient | note |
+      | Analyse | 2           | 14   |
+      | Algèbre | 1           | 10   |
+    Quand je me déconnecte                                                            # features/steps/connexion_steps.py:51
+    Alors la page de connexion est affichée                                           # features/steps/connexion_steps.py:62
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Et le tableau des EC est vide                                                     # features/steps/notes_steps.py:36
+
+@bonus
+Fonctionnalité: Modifier la note d'un EC déjà saisi # features/modifier_note.feature:3
+  En tant qu'enseignant
+  Je veux modifier la note d'un EC déjà enregistré
+  Afin que les résultats de l'UE soient mis à jour
+  @bonus
+  Fonctionnalité: Modifier la note d'un EC déjà saisi  # features/modifier_note.feature:3
+
+  Scénario: Modifier la note d'un EC et valider l'UE                                  # features/modifier_note.feature:13
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "8"              # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "8,00"                                    # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "14"                              # None
+    Alors la note de l'EC "Analyse" est "14"                                          # None
+    Et la moyenne après modification est "14,00"                                      # None
+    Et la mention après modification est "Bien"                                       # None
+    Et la décision après modification est "UE validée"                                # None
+
+  Scénario: Modifier une note dans une UE composée de deux EC                         # features/modifier_note.feature:22
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "14"             # features/steps/notes_steps.py:20
+    Et j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "10"                # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "12,67"                                   # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "11"                              # None
+    Alors la note de l'EC "Analyse" est "11"                                          # None
+    Et la moyenne après modification est "10,67"                                      # None
+    Et la mention après modification est "Passable"                                   # None
+    Et la décision après modification est "UE validée"                                # None
+
+  Scénario: Refuser une nouvelle note qui n'est pas numérique                         # features/modifier_note.feature:32
+    Étant donné que je suis sur la page de connexion                                  # features/steps/connexion_steps.py:18
+    Quand je me connecte avec l'e-mail "prof@univ.edu" et le mot de passe "Prof2026!" # features/steps/connexion_steps.py:25
+    Alors la page de saisie des notes est affichée                                    # features/steps/connexion_steps.py:56
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "12"             # features/steps/notes_steps.py:20
+    Alors la moyenne avant modification est "12,00"                                   # features/steps/bonus_steps.py:5
+    Quand je remplace la note de l'EC "Analyse" par "abc"                             # None
+    Alors un message indique que la nouvelle note est invalide                        # None
+    Et la note de l'EC "Analyse" est toujours "12"                                    # None
+    Et la moyenne après modification est toujours "12,00"                             # None
+
+Fonctionnalité: Résultats de l'UE # features/resultats.feature:2
+  En tant qu'enseignant
+  Je veux voir la moyenne, la mention et la décision de l'UE
+  Afin de savoir si l'UE est validée
+  Fonctionnalité: Résultats de l'UE  # features/resultats.feature:2
+
+  Scénario: Moyenne pondérée calculée à partir de trois EC  # features/resultats.feature:13
+    Étant donné que je suis connecté en tant qu'enseignant  # features/steps/notes_steps.py:10
+    Quand j'ajoute les EC suivants :                        # features/steps/notes_steps.py:30
+      | nom          | coefficient | note |
+      | Analyse      | 3           | 15   |
+      | Algèbre      | 1           | 7    |
+      | Probabilités | 2           | 11   |
+    Alors la moyenne de l'UE est "12,33"                    # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Assez bien"                  # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                 # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.1            # features/resultats.feature:33
+    Étant donné que je suis connecté en tant qu'enseignant                  # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "9.99" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "9,99"                                     # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Ajourné"                                     # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE non validée"                             # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.2          # features/resultats.feature:34
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "10" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "10,00"                                  # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Passable"                                  # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                               # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.3             # features/resultats.feature:35
+    Étant donné que je suis connecté en tant qu'enseignant                   # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "11.99" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "11,99"                                     # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Passable"                                     # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                                  # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.4          # features/resultats.feature:36
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "12" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "12,00"                                  # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Assez bien"                                # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                               # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.5             # features/resultats.feature:37
+    Étant donné que je suis connecté en tant qu'enseignant                   # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "13.99" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "13,99"                                     # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Assez bien"                                   # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                                  # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.6          # features/resultats.feature:38
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "14" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "14,00"                                  # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Bien"                                      # features/steps/resultats_steps.py:30
+      ASSERT FAILED: Mention attendue « Bien », obtenue « Assez bien »
+
+    Et la décision de l'UE est "UE validée"                               # None
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.7             # features/resultats.feature:39
+    Étant donné que je suis connecté en tant qu'enseignant                   # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "15.99" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "15,99"                                     # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Bien"                                         # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                                  # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Mention et décision selon la moyenne -- @1.8          # features/resultats.feature:40
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "16" # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "16,00"                                  # features/steps/resultats_steps.py:24
+    Et la mention de l'UE est "Très bien"                                 # features/steps/resultats_steps.py:30
+    Et la décision de l'UE est "UE validée"                               # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Note éliminatoire et cas limite d'une note de 5 -- @1.1   # features/resultats.feature:50
+    Étant donné que je suis connecté en tant qu'enseignant                    # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "4"      # features/steps/notes_steps.py:20
+    Et j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "18"        # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "11,00"                                      # features/steps/resultats_steps.py:24
+    Et la décision de l'UE est "UE non validée"                               # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Note éliminatoire et cas limite d'une note de 5 -- @1.2   # features/resultats.feature:51
+    Étant donné que je suis connecté en tant qu'enseignant                    # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "4.99"   # features/steps/notes_steps.py:20
+    Et j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "17.01"     # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "11,00"                                      # features/steps/resultats_steps.py:24
+    Et la décision de l'UE est "UE non validée"                               # features/steps/resultats_steps.py:36
+
+  Plan du scénario: Note éliminatoire et cas limite d'une note de 5 -- @1.3   # features/resultats.feature:52
+    Étant donné que je suis connecté en tant qu'enseignant                    # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "5"      # features/steps/notes_steps.py:20
+    Et j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "17"        # features/steps/notes_steps.py:20
+    Alors la moyenne de l'UE est "11,00"                                      # features/steps/resultats_steps.py:24
+    Et la décision de l'UE est "UE validée"                                   # features/steps/resultats_steps.py:36
+
+  Scénario: Suppression d'un EC met à jour le tableau et les résultats  # features/resultats.feature:54
+    Étant donné que je suis connecté en tant qu'enseignant              # features/steps/notes_steps.py:10
+    Quand j'ajoute les EC suivants :                                    # features/steps/notes_steps.py:30
+      | nom          | coefficient | note |
+      | Analyse      | 3           | 15   |
+      | Algèbre      | 1           | 7    |
+      | Probabilités | 2           | 11   |
+    Et je supprime l'EC "Analyse"                                       # features/steps/resultats_steps.py:19
+    Alors le tableau des EC contient exactement les lignes suivantes :  # features/steps/resultats_steps.py:42
+      | nom          | coefficient | note |
+      | Algèbre      | 1           | 7    |
+      | Probabilités | 2           | 11   |
+    Et la moyenne de l'UE est "9,67"                                    # features/steps/resultats_steps.py:24
+      ASSERT FAILED: Moyenne attendue « 9,67 », obtenue « 12,33 »
+
+    Et la mention de l'UE est "Ajourné"                                 # None
+    Et la décision de l'UE est "UE non validée"                         # None
+
+  Scénario: Suppression du dernier EC                                     # features/resultats.feature:69
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "14" # features/steps/notes_steps.py:20
+    Et je supprime l'EC "Analyse"                                         # features/steps/resultats_steps.py:19
+    Alors le tableau des EC est vide                                      # features/steps/notes_steps.py:36
+    Et la moyenne de l'UE est "—"                                         # features/steps/resultats_steps.py:24
+      ASSERT FAILED: Moyenne attendue « — », obtenue « 14,00 »
+
+    Et la mention de l'UE est "—"                                         # None
+    Et la décision de l'UE est "—"                                        # None
+
+Fonctionnalité: Saisie des éléments constitutifs (EC) d'une UE # features/saisie_notes.feature:2
+  En tant qu'enseignant
+  Je veux saisir les EC d'une UE avec leur coefficient et leur note
+  Afin d'obtenir des données correctes pour le calcul de la moyenne
+  Fonctionnalité: Saisie des éléments constitutifs (EC) d'une UE  # features/saisie_notes.feature:2
+
+  Scénario: État initial sans aucun EC                     # features/saisie_notes.feature:10
+    Étant donné que je suis connecté en tant qu'enseignant # features/steps/notes_steps.py:10
+    Alors le tableau des EC est vide                       # features/steps/notes_steps.py:36
+    Et les résultats de l'UE affichent "—"                 # features/steps/notes_steps.py:67
+
+  Scénario: Ajout d'un EC valide                                          # features/saisie_notes.feature:14
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "14" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                        # features/steps/notes_steps.py:43
+    Et la ligne "Analyse" affiche le coefficient "2" et la note "14"      # features/steps/notes_steps.py:50
+
+  Scénario: Ajout de plusieurs EC à partir d'un tableau de données   # features/saisie_notes.feature:19
+    Étant donné que je suis connecté en tant qu'enseignant           # features/steps/notes_steps.py:10
+    Quand j'ajoute les EC suivants :                                 # features/steps/notes_steps.py:30
+      | nom          | coefficient | note |
+      | Analyse      | 2           | 14   |
+      | Algèbre      | 1           | 10   |
+      | Probabilités | 1           | 8    |
+    Alors le tableau contient 3 EC                                   # features/steps/notes_steps.py:43
+    Et la ligne "Algèbre" affiche le coefficient "1" et la note "10" # features/steps/notes_steps.py:50
+
+  Scénario: Note décimale saisie avec une virgule                           # features/saisie_notes.feature:28
+    Étant donné que je suis connecté en tant qu'enseignant                  # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "12,5" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                          # features/steps/notes_steps.py:43
+    Et la ligne "Algèbre" affiche le coefficient "1" et la note "12,5"      # features/steps/notes_steps.py:50
+      ASSERT FAILED: Note attendue « 12,5 », obtenue « 12 »
+
+
+  Scénario: Note décimale saisie avec un point                              # features/saisie_notes.feature:33
+    Étant donné que je suis connecté en tant qu'enseignant                  # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Algèbre" avec le coefficient "1" et la note "12.5" # features/steps/notes_steps.py:20
+    Alors la ligne "Algèbre" affiche le coefficient "1" et la note "12,5"   # features/steps/notes_steps.py:50
+
+  Plan du scénario: Notes aux bornes acceptées -- @1.1                   # features/saisie_notes.feature:44
+    Étant donné que je suis connecté en tant qu'enseignant               # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "0" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                       # features/steps/notes_steps.py:43
+    Et la ligne "Analyse" affiche le coefficient "2" et la note "0"      # features/steps/notes_steps.py:50
+
+  Plan du scénario: Notes aux bornes acceptées -- @1.2                    # features/saisie_notes.feature:45
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "20" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                        # features/steps/notes_steps.py:43
+    Et la ligne "Analyse" affiche le coefficient "2" et la note "20"      # features/steps/notes_steps.py:50
+
+  Plan du scénario: Notes refusées -- @1.1 Valeurs hors de l'intervalle de 0 à 20  # features/saisie_notes.feature:54
+    Étant donné que je suis connecté en tant qu'enseignant                         # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "-0.1"        # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                  # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                            # features/steps/notes_steps.py:36
+
+  Plan du scénario: Notes refusées -- @1.2 Valeurs hors de l'intervalle de 0 à 20  # features/saisie_notes.feature:55
+    Étant donné que je suis connecté en tant qu'enseignant                         # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "20.1"        # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                  # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                            # features/steps/notes_steps.py:36
+
+  Plan du scénario: Notes refusées -- @1.3 Valeurs hors de l'intervalle de 0 à 20  # features/saisie_notes.feature:56
+    Étant donné que je suis connecté en tant qu'enseignant                         # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "21"          # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                  # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                            # features/steps/notes_steps.py:36
+
+  Plan du scénario: Notes refusées -- @2.1 Texte et mélanges de chiffres et de lettres  # features/saisie_notes.feature:60
+    Étant donné que je suis connecté en tant qu'enseignant                              # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "abc"              # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                       # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                                 # features/steps/notes_steps.py:36
+
+  Plan du scénario: Notes refusées -- @2.2 Texte et mélanges de chiffres et de lettres  # features/saisie_notes.feature:61
+    Étant donné que je suis connecté en tant qu'enseignant                              # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "douze"            # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                       # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                                 # features/steps/notes_steps.py:36
+
+  Plan du scénario: Notes refusées -- @2.3 Texte et mélanges de chiffres et de lettres  # features/saisie_notes.feature:62
+    Étant donné que je suis connecté en tant qu'enseignant                              # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "12abc"            # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                       # features/steps/notes_steps.py:61
+      ASSERT FAILED: Message attendu « Note invalide », obtenu «  »
+
+    Et aucun EC n'est ajouté au tableau                                                 # None
+
+  Plan du scénario: Notes refusées -- @2.4 Texte et mélanges de chiffres et de lettres  # features/saisie_notes.feature:63
+    Étant donné que je suis connecté en tant qu'enseignant                              # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2" et la note "1a2"              # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Note invalide"                                       # features/steps/notes_steps.py:61
+      ASSERT FAILED: Message attendu « Note invalide », obtenu «  »
+
+    Et aucun EC n'est ajouté au tableau                                                 # None
+
+  Plan du scénario: Coefficients aux bornes acceptés -- @1.1              # features/saisie_notes.feature:72
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "1" et la note "12" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                        # features/steps/notes_steps.py:43
+    Et la ligne "Analyse" affiche le coefficient "1" et la note "12"      # features/steps/notes_steps.py:50
+
+  Plan du scénario: Coefficients aux bornes acceptés -- @1.2               # features/saisie_notes.feature:73
+    Étant donné que je suis connecté en tant qu'enseignant                 # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "10" et la note "12" # features/steps/notes_steps.py:20
+    Alors le tableau contient 1 EC                                         # features/steps/notes_steps.py:43
+    Et la ligne "Analyse" affiche le coefficient "10" et la note "12"      # features/steps/notes_steps.py:50
+
+  Plan du scénario: Coefficients refusés -- @1.1                          # features/saisie_notes.feature:82
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "0" et la note "12" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                  # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                   # features/steps/notes_steps.py:36
+
+  Plan du scénario: Coefficients refusés -- @1.2                           # features/saisie_notes.feature:83
+    Étant donné que je suis connecté en tant qu'enseignant                 # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "11" et la note "12" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                   # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                    # features/steps/notes_steps.py:36
+
+  Plan du scénario: Coefficients refusés -- @1.3                           # features/saisie_notes.feature:84
+    Étant donné que je suis connecté en tant qu'enseignant                 # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "-1" et la note "12" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                   # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                    # features/steps/notes_steps.py:36
+
+  Plan du scénario: Coefficients refusés -- @1.4                            # features/saisie_notes.feature:85
+    Étant donné que je suis connecté en tant qu'enseignant                  # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "2.5" et la note "12" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                    # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                     # features/steps/notes_steps.py:36
+
+  Plan du scénario: Coefficients refusés -- @1.5                            # features/saisie_notes.feature:86
+    Étant donné que je suis connecté en tant qu'enseignant                  # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "abc" et la note "12" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                    # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                     # features/steps/notes_steps.py:36
+
+  Scénario: Le nom de l'EC est obligatoire                                # features/saisie_notes.feature:88
+    Étant donné que je suis connecté en tant qu'enseignant                # features/steps/notes_steps.py:10
+    Quand j'ajoute un EC sans nom avec le coefficient "2" et la note "14" # features/steps/notes_steps.py:25
+    Alors le message d'erreur est "Le nom de l'EC est obligatoire"        # features/steps/notes_steps.py:61
+    Et aucun EC n'est ajouté au tableau                                   # features/steps/notes_steps.py:36
+
+  Scénario: Le nom est vérifié avant le coefficient et la note             # features/saisie_notes.feature:93
+    Étant donné que je suis connecté en tant qu'enseignant                 # features/steps/notes_steps.py:10
+    Quand j'ajoute un EC sans nom avec le coefficient "0" et la note "abc" # features/steps/notes_steps.py:25
+    Alors le message d'erreur est "Le nom de l'EC est obligatoire"         # features/steps/notes_steps.py:61
+
+  Scénario: Le coefficient est vérifié avant la note                       # features/saisie_notes.feature:97
+    Étant donné que je suis connecté en tant qu'enseignant                 # features/steps/notes_steps.py:10
+    Quand j'ajoute l'EC "Analyse" avec le coefficient "0" et la note "abc" # features/steps/notes_steps.py:20
+    Alors le message d'erreur est "Coefficient invalide"                   # features/steps/notes_steps.py:61
+
+
+You can implement step definitions for undefined steps with these snippets:
+
+from behave.api.pending_step import StepNotImplementedError
+@when(u'je remplace la note de l\'EC "Analyse" par "14"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "14"')
+
+
+@then(u'la note de l\'EC "Analyse" est "14"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est "14"')
+
+
+@then(u'la moyenne après modification est "14,00"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est "14,00"')
+
+
+@then(u'la mention après modification est "Bien"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la mention après modification est "Bien"')
+
+
+@then(u'la décision après modification est "UE validée"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la décision après modification est "UE validée"')
+
+
+@when(u'je remplace la note de l\'EC "Analyse" par "11"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "11"')
+
+
+@then(u'la note de l\'EC "Analyse" est "11"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est "11"')
+
+
+@then(u'la moyenne après modification est "10,67"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est "10,67"')
+
+
+@then(u'la mention après modification est "Passable"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la mention après modification est "Passable"')
+
+
+@when(u'je remplace la note de l\'EC "Analyse" par "abc"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When je remplace la note de l\'EC "Analyse" par "abc"')
+
+
+@then(u'un message indique que la nouvelle note est invalide')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then un message indique que la nouvelle note est invalide')
+
+
+@then(u'la note de l\'EC "Analyse" est toujours "12"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la note de l\'EC "Analyse" est toujours "12"')
+
+
+@then(u'la moyenne après modification est toujours "12,00"')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then la moyenne après modification est toujours "12,00"')
+
+
+
+Failing scenarios:
+  features/connexion.feature:29  Blocage après trois échecs consécutifs
+  features/resultats.feature:38  Mention et décision selon la moyenne -- @1.6 
+  features/resultats.feature:54  Suppression d'un EC met à jour le tableau et les résultats
+  features/resultats.feature:69  Suppression du dernier EC
+  features/saisie_notes.feature:28  Note décimale saisie avec une virgule
+  features/saisie_notes.feature:62  Notes refusées -- @2.3 Texte et mélanges de chiffres et de lettres
+  features/saisie_notes.feature:63  Notes refusées -- @2.4 Texte et mélanges de chiffres et de lettres
+
+Errored scenarios:
+  features/modifier_note.feature:13  Modifier la note d'un EC et valider l'UE
+  features/modifier_note.feature:22  Modifier une note dans une UE composée de deux EC
+  features/modifier_note.feature:32  Refuser une nouvelle note qui n'est pas numérique
+
+0 features passed, 3 failed, 1 error, 0 skipped
+40 scenarios passed, 7 failed, 3 error, 0 skipped
+206 steps passed, 7 failed, 8 skipped, 14 undefined
+Took 0min 57.748s
