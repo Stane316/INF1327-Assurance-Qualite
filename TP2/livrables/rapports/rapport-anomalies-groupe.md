@@ -4,7 +4,7 @@
 **Matière :** Assurance qualité et test de logiciel  
 **Groupe :** OG  
 **Responsable de l’exercice 5 :** DINLA Marcel  
-**État :** version de travail intégrée — validation finale du groupe et exécution sur la version livrée à effectuer.  
+**État :** rapport corrigé après audit et validé par Stane pour le groupe OG.  
 **Origine :** contribution de DINLA Marcel, PR #13, commit `8324688` ; adaptations d’intégration documentées ci-dessous.
 **Références :** sujet TP2 (`référence/TP2_BDD_sujet.pdf`, pages 3 à 5), modèle de fiche d’anomalie du TP1 (`référence/TP1_Tests_unitaires_sujet.pdf`, annexe page 7)
 
@@ -25,7 +25,15 @@ Une exécution distincte a été réalisée sous Linux sur une **fusion simulée
 
 **Résultats mesurés :** 40 scénarios réussis, 7 échoués et 3 en erreur ; 206 étapes réussies, 7 échouées, 8 ignorées et 14 non définies ; code de sortie 1. Les trois scénarios en erreur sont ceux du bonus non implémenté ; les sept scénarios échoués correspondent aux anomalies documentées. [Journal de cette exécution](preuves/resultat-integration-simulee.txt).
 
-Ce contrôle n’est **pas** une exécution de la version finale livrée. Après synchronisation et avant livraison, lancer la suite sur la version effectivement préparée, conserver son journal, reporter son bilan et valider ce rapport. Les données historiques de l’essai croisé ci-dessous restent distinctes.
+Ce contrôle est distinct de l’exécution du commit `main` après fusion présentée ci-dessous. Les données historiques de l’essai croisé ci-dessous restent distinctes.
+
+## Audit indépendant de la version fusionnée
+
+La suite complète a été exécutée sous Linux, en copie isolée, à partir de `main` commit `0624ef01fe2b6c3e8f88fba9469e046faed4abb6` (fusion de la PR #14). La commande depuis `TP2/` est `python -m behave -D headless=oui`. L’application correspond à celle de `main` avant consolidation.
+
+Résultat réellement mesuré : **40 scénarios réussis, 7 échoués, 3 en erreur** ; **206 étapes réussies, 7 échouées, 8 ignorées, 14 non définies** ; code de sortie 1. Les sept échecs correspondent aux quatre fiches ; les trois erreurs concernent les scénarios bonus non implémentés. [Journal d'audit du commit fusionné](preuves/resultat-audit-main-0624ef0.txt).
+
+Cet audit porte sur le commit indiqué ; ce document de rapport a été corrigé après ce test. Une éventuelle modification du code ou des tests nécessiterait une nouvelle exécution. Les deux exécutions Windows ci-dessous restent conservées avec leurs limites.
 
 ## 1. Contexte, environnement et synthèse de l’essai croisé
 
