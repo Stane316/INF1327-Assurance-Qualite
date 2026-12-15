@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiblioCampus – US04 : disponibilité d'un livre</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .desc { max-width: 60ch; }
+    .list-group-item small { display: block; opacity: .8; }
+    #etat { padding: .5em 1em; }
+  </style>
+</head>
+<body class="bg-body-tertiary">
+  <nav class="navbar bg-primary" data-bs-theme="dark">
+    <div class="container">
+      <span class="navbar-brand mb-0 h1">BiblioCampus</span>
+      <span class="navbar-text">US04 : savoir si un livre est disponible</span>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div id="liste" class="list-group" aria-label="Livres du catalogue"></div>
+      </div>
+      <div class="col-md-8">
+        <article class="card shadow-sm" aria-live="polite">
+          <div class="card-body p-4">
+            <h1 id="titre" class="h3 card-title"></h1>
+            <p id="meta" class="text-body-secondary"></p>
+            <span id="etat" class="badge fs-6" data-testid="etat-disponibilite"></span>
+            <p id="desc" class="mt-3 desc"></p>
+          </div>
+          <div class="card-footer small text-body-secondary">
+            Démonstration : les exemplaires sont des données de test fictives.
+            <div class="mt-2">
+              <button id="pret" type="button" class="btn btn-sm btn-outline-primary me-2">Simuler un prêt</button>
+              <button id="retour" type="button" class="btn btn-sm btn-outline-primary">Simuler un retour (US11)</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Les 5 premiers livres du livres.csv de Dylan + exemplaires de test fictifs
+    const livres = [
+      {titre: "Le Petit Prince", auteur: "Antoine de Saint-Exupéry", matiere: "Littérature", annee: 1943, description: "Conte philosophique sur l'amitié et l'enfance", total: 3, disponibles: 2},
+      {titre: "L'Étranger", auteur: "Albert Camus", matiere: "Littérature", annee: 1942, description: "Roman sur Meursault et l'absurde", total: 1, disponibles: 0},
+      {titre: "Les Misérables", auteur: "Victor Hugo", matiere: "Littérature", annee: 1862, description: "Grand roman social autour de Jean Valjean", total: 2, disponibles: 1},
+      {titre: "Une si longue lettre", auteur: "Mariama Bâ", matiere: "Littérature", annee: 1979, description: "Roman épistolaire sénégalais sur la condition des femmes", total: 2, disponibles: 0},
+      {titre: "Le Monde s'effondre", auteur: "Chinua Achebe", matiere: "Littérature", annee: 1958, description: "Roman sur la société igbo et la colonisation", total: 1, disponibles: 1}
+    ];
+    let courant = 0;
+    const $ = (id) => document.getElementById(id);
+
+    function afficher() {
+      const l = livres[courant];
+      const dispo = l.disponibles > 0;
+      $("titre").textContent = l.titre;
+      $("meta").textContent = `${l.auteur} – ${l.matiere}, ${l.annee}`;
+      $("desc").textContent = l.description;
+      $("etat").textContent = dispo ? "✔ Disponible" : "✖ Indisponible";
+      $("etat").className = "badge fs-6 " + (dispo ? "text-bg-success" : "text-bg-danger");
+      $("pret").disabled = l.disponibles === 0;
+      $("retour").disabled = l.disponibles === l.total;
+      document.querySelectorAll("#liste button").forEach((b, i) => {
+        b.classList.toggle("active", i === courant);
+        b.querySelector("small").textContent = livres[i].disponibles > 0 ? "Disponible" : "Indisponible";
+      });
+    }
+
+    livres.forEach((l, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "list-group-item list-group-item-action";
+      b.innerHTML = "<span></span><small></small>";
+      b.querySelector("span").textContent = l.titre;
+      b.onclick = () => { courant = i; afficher(); };
+      $("liste").appendChild(b);
+    });
+    $("pret").onclick = () => { livres[courant].disponibles--; afficher(); };
+    $("retour").onclick = () => { livres[courant].disponibles++; afficher(); };
+    afficher();
+  </script>
+</body>
+</html>
