@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>BiblioCampus – Recherche (US01)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--text:#1f2328;--muted:#656d76;--accent:#1d5fd1;--accent-t:#fff;--border:#d8d6cf;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#20242a;--text:#e8eaed;--muted:#9aa3ad;--accent:#6ea0ff;--accent-t:#0d1117;--border:#363c45}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.note{font-size:.85rem;color:var(--muted);border:1px dashed var(--border);border-radius:8px;padding:8px 10px;margin-bottom:16px}
+.bar{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;padding:12px;font-size:1rem;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+button{padding:12px 18px;font-size:1rem;border:0;border-radius:8px;background:var(--accent);color:var(--accent-t);cursor:pointer;font-weight:600}
+#info{margin:18px 0 10px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+li strong{display:block}
+li span{display:block;color:var(--muted);font-size:.9rem}
+.empty{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text)}
+#fallback{display:none;margin-bottom:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>BiblioCampus</h1>
+  <p class="sub">Rechercher un livre (titre, auteur, matière…)</p>
+  <div class="note">Prototype front-end : le catalogue d’exemple est lu depuis le fichier <code>livres.csv</code> (livres réels, pas de back-end).</div>
+
+  <div id="fallback" class="note">
+    Le fichier <code>livres.csv</code> n’a pas pu être chargé automatiquement (cela arrive quand la page est ouverte en double-clic) : la copie de secours est utilisée.
+    Pour utiliser votre fichier, choisissez-le ici : <input id="file" type="file" accept=".csv">
+  </div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Ex. : Bases du logiciel" aria-label="Recherche" autocomplete="off">
+    <button id="go" type="button">Rechercher</button>
+  </div>
+  <div id="info" aria-live="polite"></div>
+  <ul id="results"></ul>
+</main>
+
+<script>
+let BOOKS = [];
+
+// 1) Lecture du CSV (séparateur ; ou , détecté automatiquement, guillemets gérés)
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  const firstLine = text.split(/\r?\n/)[0];
+  const sep = (firstLine.match(/;/g)||[]).length >= (firstLine.match(/,/g)||[]).length ? ";" : ",";
+  const rows = []; let row = [], cell = "", inQ = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (inQ){
+      if (c === '"' && text[i+1] === '"'){ cell += '"'; i++; }
+      else if (c === '"') inQ = false;
+      else cell += c;
+    } else if (c === '"') inQ = true;
+    else if (c === sep){ row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r"){
+      if (c === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); cell = ""; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  const [head, ...data] = rows.filter(r => r.some(x => x.trim() !== ""));
+  const keys = head.map(h => h.trim().toLowerCase());
+  return data.map(r => Object.fromEntries(keys.map((k, i) => [k, (r[i] || "").trim()])));
+}
+
+async function loadCatalogue(){
+  try{
+    const r = await fetch("livres.csv");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    BOOKS = parseCSV(await r.text());
+  } catch (e){
+    BOOKS = parseCSV(FALLBACK_CSV);
+    document.getElementById("fallback").style.display = "block";
+  }
+}
+// Copie de secours (mêmes données que livres.csv) pour que la page fonctionne même en double-clic
+const FALLBACK_CSV = `titre;auteur;matiere;annee;description
+Le Petit Prince;Antoine de Saint-Exupéry;Littérature;1943;Conte philosophique sur l'amitié et l'enfance
+L'Étranger;Albert Camus;Littérature;1942;Roman sur Meursault et l'absurde
+Les Misérables;Victor Hugo;Littérature;1862;Grand roman social autour de Jean Valjean
+Une si longue lettre;Mariama Bâ;Littérature;1979;Roman épistolaire sénégalais sur la condition des femmes
+Le Monde s'effondre;Chinua Achebe;Littérature;1958;Roman sur la société igbo et la colonisation
+Germinal;Émile Zola;Littérature;1885;Roman sur la vie des mineurs dans le nord de la France
+Candide;Voltaire;Littérature;1759;Conte philosophique satirique sur l'optimisme
+Madame Bovary;Gustave Flaubert;Littérature;1857;Roman sur Emma Bovary et ses illusions
+Le Comte de Monte-Cristo;Alexandre Dumas;Littérature;1844;Roman d'aventures sur la vengeance d'Edmond Dantès
+L'Enfant noir;Camara Laye;Littérature;1953;Récit autobiographique sur l'enfance en Guinée
+Le Vieux Nègre et la médaille;Ferdinand Oyono;Littérature;1956;Roman camerounais sur la colonisation
+Introduction à l'algorithmique;Thomas H. Cormen;Informatique;1990;Référence sur les algorithmes et les structures de données
+Clean Code;Robert C. Martin;Informatique;2008;Bonnes pratiques pour écrire du code propre
+Apprendre à programmer avec Python 3;Gérard Swinnen;Informatique;2012;Initiation à la programmation avec Python
+Design Patterns;Erich Gamma et al.;Informatique;1994;Modèles de conception pour la programmation orientée objet`;
+document.getElementById("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => { BOOKS = parseCSV(reader.result); document.getElementById("fallback").style.display = "none"; run(); };
+  reader.readAsText(f, "utf-8");
+});
+
+// 2) Algorithme de recherche : cherche dans TOUTES les colonnes du CSV
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function search(term){
+  const words = norm(term).split(/\s+/).filter(Boolean);
+  return BOOKS.filter(b => {
+    const haystack = norm(Object.values(b).join(" "));
+    return words.every(w => haystack.includes(w));
+  });
+}
+
+// 3) Affichage
+const q = document.getElementById("q"), info = document.getElementById("info"), list = document.getElementById("results");
+function run(){
+  list.innerHTML = ""; info.textContent = "";
+  if (!q.value.trim()){ info.textContent = "Saisissez un titre, un auteur ou une information sur le livre."; return; }
+  const res = search(q.value);
+  if (res.length === 0){
+    const d = document.createElement("div"); d.className = "empty"; d.textContent = "Aucun résultat n’a été trouvé.";
+    info.appendChild(d); return;
+  }
+  info.textContent = res.length + (res.length > 1 ? " résultats" : " résultat");
+  res.forEach(b => {
+    const li = document.createElement("li");
+    const t = document.createElement("strong"); t.textContent = b.titre;
+    const a = document.createElement("span"); a.textContent = b.auteur + (b.annee ? " · " + b.annee : "");
+    const m = document.createElement("span"); m.textContent = b.matiere || "";
+    const d = document.createElement("span"); d.textContent = b.description || "";
+    li.append(t, a, m, d); list.appendChild(li);
+  });
+}
+document.getElementById("go").addEventListener("click", run);
+q.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+q.addEventListener("input", run); // les résultats s'affichent pendant la saisie
+loadCatalogue();
+</script>
+</body>
+</html>
