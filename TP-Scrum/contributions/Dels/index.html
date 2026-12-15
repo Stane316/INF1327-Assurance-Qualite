@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>BiblioCampus - Enregistrer un prêt (US09)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="title-row">
+            <h1>BiblioCampus - Enregistrer un prêt</h1>
+            <button
+              id="help-btn"
+              type="button"
+              class="help-btn"
+              popovertarget="info-popover"
+              aria-label="Informations sur le prototype et l'hypothèse Q5"
+              title="Informations prototype & hypothèse Q5"
+            >?</button>
+          </div>
+          <p class="sub">Enregistrer un prêt étudiant afin de conserver sa date et son échéance de 14 jours.</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span class="chip chip-accent">US09 · Épopée E4</span>
+        <span class="chip">Bibliothécaire</span>
+      </div>
+    </header>
+
+    <!-- Popover natif ancré au bouton ? -->
+    <div id="info-popover" popover="auto" class="info-popover" role="region" aria-labelledby="popover-title">
+      <div class="popover-head">
+        <h2 id="popover-title">Informations &amp; hypothèses (DoD)</h2>
+        <button
+          type="button"
+          class="icon-close"
+          popovertarget="info-popover"
+          popovertargetaction="hide"
+          aria-label="Fermer les informations"
+        >&times;</button>
+      </div>
+
+      <div class="popover-block block-proto">
+        <strong>Prototype front-end (sans back-end)</strong>
+        <p>
+          Les données d'exemple proviennent de <code>livres.csv</code> et <code>prets.json</code>, puis sont
+          conservées localement dans votre navigateur (<code>localStorage</code>). Aucune base de données réelle
+          n'est utilisée.
+        </p>
+      </div>
+
+      <div class="popover-block block-q5">
+        <strong>Hypothèse provisoire - Question client Q5 à confirmer avant mise en production</strong>
+        <p>
+          Ce prototype calcule l'échéance selon la règle provisoire <strong>+14 jours calendaires</strong>
+          (ex. : prêt le <code>J</code> → échéance le <code>J + 14</code>).
+          Le mode exact de calcul reste à confirmer avec Mme Mensah : jours calendaires ou ouvrés,
+          report si l'échéance tombe un jour de fermeture, et heure limite de retour.
+        </p>
+      </div>
+    </div>
+
+    <div id="fallback-banner" class="fallback-bar" hidden>
+      <span>
+        Mode hors-ligne actif (ouverture directe) : copie de secours des données utilisée.
+      </span>
+      <label class="file-btn">
+        Importer un CSV
+        <input id="csv-file" type="file" accept=".csv">
+      </label>
+    </div>
+
+    <section class="stats-grid" aria-label="Indicateurs rapides">
+      <div class="stat-card">
+        <span class="stat-label">Prêts actifs</span>
+        <strong id="stat-loans" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Exemplaires disponibles</span>
+        <strong id="stat-copies" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Durée de prêt étudiant</span>
+        <strong class="stat-value">14 jours <span class="stat-note">provisoire Q5</span></strong>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-head">
+          <h2 id="form-heading">Nouveau prêt étudiant</h2>
+          <p class="card-sub">Complétez les champs ci-dessous pour enregistrer l'emprunt.</p>
+        </div>
+
+        <form id="loan-form" novalidate>
+          <div class="field">
+            <label for="student-input">Étudiant emprunteur <span class="req" aria-hidden="true">*</span></label>
+            <span id="student-hint" class="hint">
+              Choisissez un étudiant d'exemple ou saisissez un identifiant / nom.
+            </span>
+            <input
+              id="student-input"
+              name="student"
+              type="text"
+              list="students-list"
+              required
+              minlength="3"
+              autocomplete="off"
+              placeholder="Ex. : ETU-2026-001 - Amina Diallo"
+              aria-describedby="student-hint"
+              data-error="student-error"
+            >
+            <div id="student-error" class="error-msg">
+              <span role="img" aria-label="Erreur">❌</span> Renseignez un étudiant (au moins 3 caractères).
+            </div>
+            <datalist id="students-list"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="book-select">Ouvrage à prêter <span class="req" aria-hidden="true">*</span></label>
+            <span id="book-hint" class="hint">
+              Seuls les ouvrages avec au moins 1 exemplaire disponible sont sélectionnables.
+            </span>
+            <select
+              id="book-select"
+              name="book"
+              required
+              aria-describedby="book-hint"
+              data-error="book-error"
+            >
+              <option value="">- Choisir un ouvrage -</option>
+            </select>
+            <div id="book-error" class="error-msg">
+              <span role="img" aria-label="Erreur">❌</span> Sélectionnez un ouvrage disponible.
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="copy-code">Code exemplaire <span class="req" aria-hidden="true">*</span></label>
+              <span id="copy-hint" class="hint">Auto-généré (modifiable).</span>
+              <input
+                id="copy-code"
+                name="copyCode"
+                type="text"
+                required
+                minlength="3"
+                autocomplete="off"
+                placeholder="Ex. : LIV-001-EX2"
+                aria-describedby="copy-hint"
+                data-error="copy-error"
+              >
+              <div id="copy-error" class="error-msg">
+                <span role="img" aria-label="Erreur">❌</span> Code requis (min. 3 caractères).
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="loan-date">Date du prêt <span class="req" aria-hidden="true">*</span></label>
+              <span id="date-hint" class="hint">Par défaut : aujourd'hui.</span>
+              <input
+                id="loan-date"
+                name="loanDate"
+                type="date"
+                required
+                aria-describedby="date-hint"
+                data-error="date-error"
+              >
+              <div id="date-error" class="error-msg">
+                <span role="img" aria-label="Erreur">❌</span> Choisissez une date valide.
+              </div>
+            </div>
+          </div>
+
+          <div class="due-preview" aria-live="polite">
+            <div class="due-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div class="due-body">
+              <span class="due-label">Date d'échéance associée (+14 jours)</span>
+              <strong id="due-date-display">-</strong>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Enregistrer le prêt
+            </button>
+            <button type="reset" class="btn btn-secondary">Effacer</button>
+          </div>
+
+          <div id="form-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
+
+      <section class="card list-card" aria-labelledby="list-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="list-heading">Prêts enregistrés</h2>
+            <p id="loans-count" class="card-sub" aria-live="polite">0 prêt enregistré</p>
+          </div>
+          <div class="toolbar">
+            <button id="export-json" type="button" class="btn btn-secondary btn-sm">JSON</button>
+            <button id="export-csv" type="button" class="btn btn-secondary btn-sm">CSV</button>
+            <button id="reset-demo" type="button" class="btn btn-ghost btn-sm">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Ouvrage &amp; exemplaire</th>
+                <th scope="col">Prêt</th>
+                <th scope="col">Échéance (+14 j)</th>
+                <th scope="col">Statut</th>
+              </tr>
+            </thead>
+            <tbody id="loans-tbody"></tbody>
+          </table>
+        </div>
+        <p id="empty-loans" class="empty-state" hidden>Aucun prêt enregistré pour le moment.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
