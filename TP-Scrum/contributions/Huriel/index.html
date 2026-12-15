@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioCampus — Prototype MVP (6 US Must)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Bandeau décoratif supérieur (bleu marine / ocre) -->
+  <div class="top-stripe"></div>
+
+  <!-- En-tête principal avec bascule entre l'espace Étudiant et l'espace Bibliothécaire -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>BiblioCampus</h1>
+        <p class="subtitle">Consultation du catalogue à distance et gestion des prêts au guichet.</p>
+      </div>
+
+      <nav class="mode-nav" aria-label="Espaces de travail">
+        <button type="button" class="tab-btn is-active" data-tab="catalogue" aria-selected="true">
+          Catalogue étudiant (US01 · US04 · US05)
+        </button>
+        <button type="button" class="tab-btn" data-tab="guichet" aria-selected="false">
+          Guichet bibliothécaire (US09 · US10 · US11)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau d'indicateurs calculés en direct depuis la BDD CSV -->
+    <section class="metrics-strip" aria-label="Indicateurs du fonds documentaire">
+      <div class="metric-item">
+        <span id="stat-books" class="metric-value">0</span>
+        <span class="metric-label">Titres au catalogue</span>
+      </div>
+      <div class="metric-item">
+        <span id="stat-copies" class="metric-value">0</span>
+        <span class="metric-label">Exemplaires disponibles</span>
+      </div>
+      <div class="metric-item">
+        <span id="stat-loans" class="metric-value">0</span>
+        <span class="metric-label">Prêts actifs en cours</span>
+      </div>
+      <div class="metric-item">
+        <span id="stat-students" class="metric-value">0</span>
+        <span class="metric-label">Étudiants enregistrés</span>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ONGLET 1 : ESPACE ÉTUDIANT
+         Couvre US01 (recherche par titre), US04 (disponibilité) et US05 (nb d'exemplaires)
+         ===================================================================== -->
+    <section id="tab-catalogue" class="tab-panel is-active" aria-labelledby="titre-catalogue">
+      <div class="page-intro">
+        <span class="us-label">Espace étudiant · US01, US04, US05</span>
+        <h2 id="titre-catalogue">Rechercher un ouvrage et vérifier sa disponibilité</h2>
+        <p class="lead">
+          Recherchez un livre par titre (US01), vérifiez s'il est disponible (US04) et consultez le nombre exact d'exemplaires restants (US05) avant de vous déplacer.
+        </p>
+      </div>
+
+      <!-- Notification affichée uniquement si bdd.csv n'a pas pu être lu via fetch (mode file://) -->
+      <div id="fallback-notice" class="fallback-notice" hidden>
+        Le fichier <code>bdd.csv</code> n'a pas pu être chargé automatiquement (ouverture directe en double-clic) : la copie de secours intégrée est utilisée. Vous pouvez charger un fichier CSV manuellement depuis le pied de page.
+      </div>
+
+      <!-- Barre de recherche par titre (US01) -->
+      <form id="search-form" class="search-bar" role="search">
+        <label for="search-input" class="sr-only">Titre du livre</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Rechercher par titre (ex. Bases du logiciel)..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+        <button type="button" id="search-reset" class="btn btn-secondary">Tout afficher</button>
+      </form>
+
+      <!-- Compteur / message d'état de la recherche -->
+      <div id="search-status" class="status-line" aria-live="polite"></div>
+
+      <!-- Tableau des résultats du catalogue -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Auteur</th>
+              <th>Matière</th>
+              <th>Cote</th>
+              <th>Disponibilité (US04)</th>
+              <th class="num">Exemplaires dispo. (US05)</th>
+              <th class="num">Fonds total</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Message affiché lorsqu'aucun titre ne correspond (US01 critère négatif) -->
+      <div id="catalog-empty" class="empty-state" hidden>
+        Aucun résultat n'a été trouvé pour ce titre dans le catalogue.
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ONGLET 2 : ESPACE BIBLIOTHÉCAIRE
+         Couvre US09 (prêt 14 jours), US10 (plafond 3 livres) et US11 (retour)
+         ===================================================================== -->
+    <section id="tab-guichet" class="tab-panel" aria-labelledby="titre-guichet" hidden>
+      <div class="page-intro">
+        <span class="us-label">Espace bibliothécaire · US09, US10, US11</span>
+        <h2 id="titre-guichet">Enregistrement des prêts et retours</h2>
+        <p class="lead">
+          Enregistrez un prêt étudiant avec échéance à 14 jours (US09), contrôlez le plafond de 3 livres actifs (US10) et clôturez les retours pour mettre à jour le catalogue (US11).
+        </p>
+      </div>
+
+      <div class="split-layout">
+        <!-- Formulaire de nouveau prêt (US09 + US10) -->
+        <section class="panel-box" aria-labelledby="titre-nouveau-pret">
+          <h3 id="titre-nouveau-pret">Nouveau prêt étudiant</h3>
+          <form id="loan-form" class="loan-form">
+            <div class="field">
+              <label for="loan-student">Étudiant</label>
+              <select id="loan-student" required></select>
+              <p id="student-quota-hint" class="field-hint"></p>
+            </div>
+
+            <div class="field">
+              <label for="loan-book">Ouvrage à emprunter</label>
+              <select id="loan-book" required></select>
+            </div>
+
+            <div class="field">
+              <label for="loan-date">Date du prêt</label>
+              <input id="loan-date" type="date" required />
+              <p class="field-hint">Échéance calculée automatiquement à +14 jours calendaires.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer le prêt</button>
+          </form>
+
+          <!-- Retour visuel d'acceptation ou de refus du prêt -->
+          <div id="loan-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <!-- Liste des prêts actifs et bouton de retour (US11) -->
+        <section class="panel-box" aria-labelledby="titre-prets-actifs">
+          <div class="block-header">
+            <h3 id="titre-prets-actifs">Prêts actifs</h3>
+            <span id="active-loans-count" class="count-label"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Étudiant</th>
+                  <th>Ouvrage</th>
+                  <th>Prêt</th>
+                  <th>Échéance</th>
+                  <th>Action (US11)</th>
+                </tr>
+              </thead>
+              <tbody id="loans-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="loans-empty" class="empty-state" hidden>
+            Aucun prêt actif enregistré pour le moment.
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page : mention honnête des limites du prototype + gestion du fichier CSV -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="prototype-note">
+        <strong>Limites et hypothèses du prototype :</strong> base de données simulée au format CSV (<code>bdd.csv</code> + persistance locale dans <code>localStorage</code>, sans serveur). L'échéance de 14 jours est calculée en jours calendaires dans l'attente de confirmation client (Q5).
+      </div>
+
+      <div class="data-actions">
+        <label class="btn btn-secondary btn-small file-label">
+          Charger un CSV
+          <input id="import-csv" type="file" accept=".csv,text/csv" hidden />
+        </label>
+        <button type="button" id="export-csv" class="btn btn-secondary btn-small">Télécharger bdd.csv</button>
+        <button type="button" id="reset-data" class="btn btn-secondary btn-small">Réinitialiser</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
