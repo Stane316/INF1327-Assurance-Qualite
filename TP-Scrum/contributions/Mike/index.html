@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiblioCampus – US05 : nombre d'exemplaires disponibles</title>
+  <style>
+    :root { --bg: #f6f5f1; --card: #ffffff; --text: #1f2328; --muted: #656d76; --border: #d8d6cf; --accent: #1d5fd1; --ok: #1a7f37; --ok-bg: #dafbe1; --no: #b42318; --no-bg: #fde8e6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { background: var(--accent); color: #fff; padding: 14px 16px; }
+    header .inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
+    header h1 { font-size: 1.25rem; margin: 0; }
+    header span { font-size: .9rem; opacity: .9; }
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 20px; grid-template-columns: minmax(240px, 320px) 1fr; }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+    .note { font-size: .85rem; color: var(--muted); border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin: 0 0 12px; background: var(--card); }
+    .liste { display: grid; gap: 6px; align-content: start; max-height: 70vh; overflow: auto; padding-right: 4px; }
+    .livre { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--text); font: inherit; }
+    .livre:hover { border-color: var(--accent); }
+    .livre[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(29, 95, 209, .2); }
+    .livre strong { display: block; font-size: .95rem; }
+    .livre small { color: var(--muted); }
+    .livre .compte { float: right; font-weight: 700; margin-left: 8px; }
+    .fiche { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .fiche h2 { margin: 0 0 4px; font-size: 1.4rem; }
+    .meta { color: var(--muted); margin: 0 0 14px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); }
+    .badge.no { color: var(--no); background: var(--no-bg); }
+    .compteur { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 6px; }
+    .compteur .nombre { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--accent); }
+    .compteur .unite { color: var(--muted); font-size: 1rem; }
+    .phrase { margin: 0 0 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .actions button { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+    .actions button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .message { min-height: 1.5em; margin: 0 0 6px; font-size: .92rem; color: var(--muted); }
+    .alerte { margin: 0 0 12px; padding: 8px 10px; border-radius: 8px; background: var(--no-bg); color: var(--no); font-weight: 600; font-size: .92rem; }
+    .alerte[hidden] { display: none; }
+    .desc { border-top: 1px solid var(--border); padding-top: 12px; color: var(--muted); font-size: .92rem; }
+    .desc p { margin: 0 0 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>BiblioCampus</h1>
+      <span>US05 – Nombre d'exemplaires disponibles</span>
+    </div>
+  </header>
+
+  <main>
+    <section aria-label="Catalogue">
+      <p class="note">Prototype front-end : données de démonstration reprises de <code>bdd.csv</code> (16 livres), sans back-end ni synchronisation. Les modifications sont perdues au rechargement de la page.</p>
+      <div id="liste" class="liste"></div>
+    </section>
+
+    <section aria-label="Fiche du livre">
+      <article class="fiche" aria-live="polite" data-testid="fiche-livre">
+        <h2 id="titre"></h2>
+        <p id="meta" class="meta"></p>
+        <span id="etat" class="badge" data-testid="etat-disponibilite"></span>
+
+        <div class="compteur">
+          <span id="nombre" class="nombre" data-testid="nb-exemplaires-disponibles"></span>
+          <span id="unite" class="unite"></span>
+        </div>
+        <p id="phrase" class="phrase" data-testid="phrase-disponibilite"></p>
+
+        <div class="actions">
+          <button id="btn-plus" type="button" data-testid="btn-plus">+1 exemplaire</button>
+          <button id="btn-moins" type="button" data-testid="btn-moins">−1 exemplaire</button>
+          <button id="btn-pret" type="button" class="principal" data-testid="btn-pret">Prêt</button>
+        </div>
+
+        <p id="message" class="message" data-testid="message-action" aria-live="polite"></p>
+        <p id="alerte" class="alerte" data-testid="alerte-pret" hidden>Prêt impossible : aucun exemplaire disponible (0).</p>
+
+        <div class="desc">
+          <p id="limite">Prototype de démonstration : le compteur est modifiable par +1 / −1 ; à 0, le prêt est bloqué. Les prêts et retours ne sont pas enregistrés dans une vraie base (US09, US10, US11).</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="us05.js"></script>
+  <script>
+    const livres = CATALOGUE_US05;
+    const $ = (id) => document.getElementById(id);
+    let courant = 0;
+    let boutonsListe = [];
+
+    function afficherMessage(texte, ok) {
+      $("message").textContent = texte;
+      $("message").style.color = ok ? "var(--ok)" : "var(--no)";
+    }
+
+    function rafraichirListe() {
+      boutonsListe.forEach((bouton, i) => {
+        const livre = livres[i];
+        bouton.querySelector(".compte").textContent = normaliserDisponibles(livre);
+        bouton.querySelector(".compte").setAttribute(
+          "aria-label",
+          normaliserDisponibles(livre) + " exemplaire(s) disponible(s)"
+        );
+        bouton.setAttribute("aria-current", i === courant ? "true" : "false");
+      });
+    }
+
+    function afficher(conservationMessage) {
+      const livre = livres[courant];
+      const dispo = normaliserDisponibles(livre);
+      const disponible = estDisponible(livre);
+
+      $("titre").textContent = livre.titre;
+      $("meta").textContent = `${livre.auteur} – ${livre.matiere}, ${livre.annee} (${livre.id})`;
+
+      $("etat").textContent = disponible ? "Disponible" : "Indisponible";
+      $("etat").className = "badge " + (disponible ? "ok" : "no");
+
+      $("nombre").textContent = String(dispo);
+      $("unite").textContent = dispo <= 1 ? "exemplaire disponible" : "exemplaires disponibles";
+      $("phrase").textContent = phraseDisponibilite(livre);
+
+      $("btn-moins").disabled = !peutRetirer(livre);
+      $("btn-pret").disabled = !peutPreter(livre);
+      $("alerte").hidden = peutPreter(livre);
+
+      if (!conservationMessage) afficherMessage("", true);
+      rafraichirListe();
+    }
+
+    function choisir(index) {
+      courant = index;
+      afficher(false);
+    }
+
+    $("btn-plus").addEventListener("click", () => {
+      const r = ajouterExemplaire(livres[courant]);
+      afficher(true);
+      afficherMessage(r.message, r.ok);
+    });
+
+    $("btn-moins").addEventListener("click", () => {
+      const r = retirerExemplaire(livres[courant]);
+      afficher(true);
+      afficherMessage(r.message, r.ok);
+    });
+
+    $("btn-pret").addEventListener("click", () => {
+      const r = preterExemplaire(livres[courant]);
+      afficher(true);
+      afficherMessage(r.message, r.ok);
+    });
+
+    livres.forEach((livre, index) => {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "livre";
+      bouton.dataset.testid = "livre-" + livre.id;
+
+      const compte = document.createElement("span");
+      compte.className = "compte";
+
+      const titre = document.createElement("strong");
+      titre.textContent = livre.titre;
+
+      const auteur = document.createElement("small");
+      auteur.textContent = livre.auteur;
+
+      bouton.append(compte, titre, auteur);
+      bouton.addEventListener("click", () => choisir(index));
+      $("liste").appendChild(bouton);
+      boutonsListe.push(bouton);
+    });
+
+    afficher(false);
+  </script>
+</body>
+</html>
