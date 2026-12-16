@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "projet": "BiblioCampus",
+    "user_story": "US09",
+    "regle_provisoire": "+14 jours calendaires (mode exact à confirmer avec le client - Q5)",
+    "prototype": true
+  },
+  "etudiants": [
+    { "id": "ETU-2026-001", "nom": "Amina Diallo", "filiere": "Informatique" },
+    { "id": "ETU-2026-002", "nom": "Kofi Mensah", "filiere": "Lettres modernes" },
+    { "id": "ETU-2026-003", "nom": "Chloé Martin", "filiere": "Mathématiques" },
+    { "id": "ETU-2026-004", "nom": "Youssef Benali", "filiere": "Génie logiciel" }
+  ],
+  "prets": [
+    {
+      "id": "PRET-0001",
+      "etudiant_id": "ETU-2026-001",
+      "etudiant_nom": "Amina Diallo",
+      "livre_id": "LIV-001",
+      "titre": "Bases du logiciel",
+      "auteur": "A. Exemple",
+      "code_exemplaire": "LIV-001-EX1",
+      "date_pret": "2026-12-10",
+      "date_echeance": "2026-12-24",
+      "regle_calcul": "+14 jours calendaires (hypothèse provisoire Q5)",
+      "statut": "actif"
+    }
+  ]
+}
+
